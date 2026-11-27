@@ -3,6 +3,7 @@ import { FormField, formStyles } from '@/shared/ui/form';
 import { Button } from '@/shared/ui/button';
 import { Alert } from '@/shared/ui/alert';
 import { useAuth } from '@/entities/viewer';
+import { loginErrorMessage } from '../lib/loginErrorMessage';
 
 // Username and password. onLoggedIn() once the session is open.
 export default function LoginForm({ onLoggedIn }) {
@@ -42,8 +43,8 @@ export default function LoginForm({ onLoggedIn }) {
 
       onLoggedIn();
 
-    } catch {
-      setError('Usuario o contraseña incorrectos.');
+    } catch (err) {
+      setError(loginErrorMessage(err));
     } finally {
       setLoading(false);
     }

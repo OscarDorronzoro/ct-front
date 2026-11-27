@@ -50,6 +50,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   CANNOT_DELETE_YOURSELF: 'No puede eliminar su propio usuario.',
   CANNOT_REMOVE_OWN_ADMIN_ROLE: 'No puede quitarse el rol de administrador.',
   LAST_ADMIN: 'Tiene que quedar al menos un administrador.',
+  TOO_MANY_LOGIN_ATTEMPTS: 'Demasiados intentos fallidos. Espere unos minutos y vuelva a intentar.',
   SESSION_NOT_FOUND: 'La sesión ya no existe.',
 
   // Analytics
