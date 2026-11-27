@@ -75,6 +75,10 @@ export function statusMessage(status: number) {
   if (status === 413) {
     return 'El archivo es demasiado grande.';
   }
+  // Limit of Nginx: its 429 has no code in the body
+  if (status === 429) {
+    return 'Demasiados pedidos seguidos. Espere unos segundos y vuelva a intentar.';
+  }
   if (status >= 500) {
     return 'El servidor tuvo un problema. Intente de nuevo en unos segundos.';
   }

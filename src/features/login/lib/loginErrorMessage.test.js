@@ -26,6 +26,12 @@ describe('loginErrorMessage', () => {
     );
   });
 
+  it('keeps the message of a 429 of Nginx, which has no code', () => {
+    const err = new ApiError('Demasiados pedidos seguidos. Espere unos segundos y vuelva a intentar.', 429, '<html>');
+
+    expect(loginErrorMessage(err)).toBe('Demasiados pedidos seguidos. Espere unos segundos y vuelva a intentar.');
+  });
+
   it('does not blame the password when the server could not be reached', () => {
     const err = new ApiError('No se pudo conectar con el servidor.', 0, { code: 'NETWORK_ERROR' });
 
