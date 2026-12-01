@@ -1,23 +1,25 @@
 import { useNavigate } from 'react-router';
 import {
-  FormField, FileField, FormActions, formStyles,
+  FormField, FileField, SelectField, FormActions, formStyles,
 } from '@/shared/ui/form';
 import { Page } from '@/shared/ui/page';
 import { Card } from '@/shared/ui/card';
 import { Alert } from '@/shared/ui/alert';
 import { useEntityForm } from '@/shared/lib/form';
+import { BOARD_VERSIONS } from '@/shared/config';
 import { createFirmware, FIRMWARE_MAX_SIZE } from '@/entities/firmware-version';
 
 const emptyForm = {
   file: null,
   code: '',
   version: '',
+  boardVersion: '',
   notes: '',
 };
 
-const messages = { save: 'No se pudo subir el firmware.' };
+const messages = { save: 'No se pudo guardar el firmware.' };
 
-const validate = (values) => (values.file ? null : 'Elija el archivo del firmware.');
+const validate = (values) => (values.boardVersion === '' ? 'Elija la placa.' : null);
 
 export default function FirmwareFormPage() {
   const navigate = useNavigate();
@@ -35,7 +37,7 @@ export default function FirmwareFormPage() {
   const handleFile = (file) => handleChange({ target: { name: 'file', value: file } });
 
   return (
-    <Page title="Subir firmware" backTo="/settings/firmwares" width="narrow">
+    <Page title="Agregar firmware" backTo="/settings/firmwares" width="narrow">
       <Card
         padded
         as="form"
@@ -44,14 +46,23 @@ export default function FirmwareFormPage() {
       >
         {error && <Alert tone="danger">{error}</Alert>}
 
+        <SelectField
+          label="Placa"
+          name="boardVersion"
+          value={form.boardVersion}
+          onChange={handleChange}
+          options={BOARD_VERSIONS}
+          placeholder="Elija la placa"
+          required
+        />
+
         <FileField
           label="Archivo"
           name="file"
           accept=".bin"
           maxSize={FIRMWARE_MAX_SIZE}
           onChange={handleFile}
-          required
-          hint="Binario .bin del collar, hasta 4 MB."
+          hint="Binario .bin del collar, hasta 4 MB. Opcional: sin él la versión queda documentada, y el binario se puede subir después desde la lista."
         />
 
         <div className={formStyles.row}>
@@ -65,7 +76,7 @@ export default function FirmwareFormPage() {
             value={form.code}
             onChange={handleChange}
             required
-            hint="El compilado en el firmware (1 a 255). El más alto es el más nuevo."
+            hint="El compilado en el firmware (1 a 255). El más alto de cada placa es el más nuevo."
           />
 
           <FormField
@@ -92,8 +103,8 @@ export default function FirmwareFormPage() {
         <FormActions
           onCancel={() => navigate(-1)}
           saving={saving}
-          submitLabel="Subir"
-          savingLabel="Subiendo..."
+          submitLabel="Guardar"
+          savingLabel="Guardando..."
         />
       </Card>
     </Page>

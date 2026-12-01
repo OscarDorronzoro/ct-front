@@ -11,9 +11,10 @@ import { ConfirmDialog } from '@/shared/ui/dialog';
 import { useEntityForm } from '@/shared/lib/form';
 import { usePolling } from '@/shared/lib/polling';
 import { useCan } from '@/entities/viewer';
-import { collarLabel, getAllCollars } from '@/entities/collar';
+import { collarLabel, firmwareLabel, getAllCollars } from '@/entities/collar';
 import { getAllZones, COLLAR_ZONE_MAX_VERTICES } from '@/entities/zone';
-import { getAllFirmwares } from '@/entities/firmware-version';
+import { getAllFirmwares, installableVersions } from '@/entities/firmware-version';
+import { boardOf, boardLabel } from '@/shared/config';
 import {
   createCommand, commandTypeLabel, COMMAND_TYPES, ZONE_SLOTS, zoneSlotLabel,
 } from '@/entities/command';
@@ -45,7 +46,8 @@ const toCollarOption = (collar) => ({
   label: collarLabel(collar),
   description: [
     collar.description,
-    collar.firmwareVersion && `Firmware ${collar.firmwareVersion}`,
+    `Placa ${boardLabel(collar.boardVersion)}`,
+    firmwareLabel(collar),
   ].filter(Boolean).join(' · '),
 });
 
@@ -75,9 +77,16 @@ export default function CommandFormPage() {
     .filter((zone) => zone.ring.length <= COLLAR_ZONE_MAX_VERTICES)
     .map((zone) => ({ value: zone.id, label: zone.name }));
 
+  const targetCollars = form.allCollars
+    ? collars
+    : collars.filter((collar) => form.collarIds.includes(collar.id));
+
+  // Each collar gets the firmware of its board: only the versions every board has, with its binary
+  const targetBoards = [...new Set(targetCollars.map(boardOf))];
   const versionOptions = [
-    { value: '', label: 'El último' },
-    ...(options?.firmwares ?? []).map(({ version }) => ({ value: version, label: version })),
+    { value: '', label: targetBoards.length > 1 ? 'El último de cada placa' : 'El último' },
+    ...installableVersions(options?.firmwares ?? [], targetBoards)
+      .map((version) => ({ value: version, label: version })),
   ];
 
   const setParam = (name, value) => {
@@ -90,7 +99,7 @@ export default function CommandFormPage() {
     ? collars.find((collar) => collar.id === form.collarIds[0])
     : null;
 
-  const targetCount = form.allCollars ? collars.length : form.collarIds.length;
+  const targetCount = targetCollars.length;
 
   const handleForm = (e) => {
     if (needsConfirmation(form) && !validateCommand(form)) {
@@ -191,6 +200,9 @@ export default function CommandFormPage() {
             value={form.version}
             onChange={handleChange}
             options={versionOptions}
+            hint={targetBoards.length > 1
+              ? `Los collares tienen placas distintas (${targetBoards.map(boardLabel).join(', ')}): cada uno recibe el firmware de la suya.`
+              : undefined}
           />
         )}
 

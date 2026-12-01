@@ -3,7 +3,7 @@ export {
 } from './api/commandApi';
 export {
   COMMAND_TYPES, ZONE_SLOTS, zoneSlotLabel, commandTypeLabel, commandTargetLabel, commandDetail,
-  targetState, isCancelable,
+  targetState, otaResultState, isCancelable,
 } from './model/command';
 export type { Command, CommandSummary, CommandTarget } from './model/command';
 export {

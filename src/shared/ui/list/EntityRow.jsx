@@ -7,11 +7,14 @@ import styles from './EntityRow.module.css';
 // Row of an entity list. The whole row opens `to`; without it (no permission to edit) it is static.
 // editTo: where the pencil goes, when it isn't `to` (e.g. the row opens a detail page).
 // avatar: icon element, or { src, fallback } for an image. meta: list of texts. tags: badges.
+// actions: more buttons, before the edit and delete ones (in a row with `to`, they must stop the
+// click from opening it).
 export default function EntityRow({
   avatar,
   title,
   meta = [],
   tags,
+  actions,
   to,
   editTo = to,
   entityLabel,
@@ -64,6 +67,8 @@ export default function EntityRow({
       </div>
 
       <div className={styles.actions}>
+        {actions}
+
         {editTo && (
           <span className={styles.edit}>
             <IconButton

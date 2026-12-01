@@ -31,6 +31,9 @@ export const CommandTargetSchema = z.object({
   deliveries: z.number(),
   deliveredAt: z.string().nullable(),
   completedAt: z.string().nullable(),
+  // OTA: result of the installation, reported later by the collar
+  otaResult: z.number().nullable().optional(),
+  otaResultAt: z.string().nullable().optional(),
 });
 
 export const CommandSchema = z.object({
@@ -76,6 +79,19 @@ const RESULTS: Record<string, { label: string; tone: string }> = {
   canceled: { label: 'Cancelado', tone: 'neutral' },
 };
 
+// Results of the installation the collar reports after an OTA. Pending: the table of the collar
+// firmware (PROTOCOL.md); the codes not listed are shown with their number.
+const OTA_RESULTS: Record<number, { label: string; tone: string }> = {
+  9: { label: 'Binario de otra placa', tone: 'danger' },
+};
+
+export function otaResultState(otaResult?: number | null) {
+  if (otaResult === null || otaResult === undefined) {
+    return null;
+  }
+  return OTA_RESULTS[otaResult] ?? { label: `Instalación: resultado ${otaResult}`, tone: 'neutral' };
+}
+
 // How a delivery is doing. canceled: its command was canceled, and the gateway has yet to confirm.
 export function targetState(target: Pick<CommandTarget, 'status' | 'result'>, canceled = false) {
   if (target.status === 'done') {
@@ -114,7 +130,13 @@ export function commandDetail({ type, payload }: Pick<Command, 'type' | 'payload
     return payload.zone === 'all' ? 'Todos los lugares' : zoneSlotLabel(payload.zone as number);
   }
   if (type === 'ota' && payload) {
-    return `Versión ${String(payload.version)}`;
+    // Without a version asked for: the latest of each board (firmwares[])
+    if (payload.version) {
+      return `Versión ${String(payload.version)}`;
+    }
+    const versions = (payload.firmwares as { version: string }[] | undefined ?? [])
+      .map((f) => f.version);
+    return `Última versión (${[...new Set(versions)].join(', ')})`;
   }
   return null;
 }

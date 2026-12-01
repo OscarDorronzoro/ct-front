@@ -45,7 +45,7 @@ describe('CommandFormPage', () => {
         id: 4, code: 12, description: 'Rodeo', firmwareVersion: '1.0.0', mac: null, params: { gpsOn: 90 },
       },
       {
-        id: 5, code: 13, description: null, firmwareVersion: null, mac: null, params: null,
+        id: 5, code: 13, description: null, firmwareVersion: null, boardVersion: 2, mac: null, params: null,
       },
     ]);
     getAllZones.mockResolvedValue([
@@ -54,7 +54,10 @@ describe('CommandFormPage', () => {
     ]);
     getAllFirmwares.mockResolvedValue([
       {
-        id: 2, code: 3, version: '1.2.0', size: 1, notes: null, createdAt: '2026-10-20T12:00:00Z',
+        id: 2, code: 3, version: '1.2.0', boardVersion: 1, size: 1, notes: null, createdAt: '2026-10-20T12:00:00Z',
+      },
+      {
+        id: 3, code: 4, version: '1.3.0', boardVersion: 2, size: 1, notes: null, createdAt: '2026-10-21T12:00:00Z',
       },
     ]);
     createCommand.mockResolvedValue({ id: 31 });
@@ -130,6 +133,19 @@ describe('CommandFormPage', () => {
     expect(createCommand).toHaveBeenCalledWith({
       type: 'ota', target: { collarIds: [4] }, version: '1.2.0',
     });
+  });
+
+  it('offers only the versions every board of the collars has', async () => {
+    const user = renderForm();
+
+    await chooseType(user, 'Actualizar firmware');
+    await user.click(await screen.findByRole('checkbox', { name: /Collar 12/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Collar 13/ }));
+    await user.click(screen.getByRole('combobox', { name: 'Firmware' }));
+
+    // 1.2.0 is only for the prototype, and 1.3.0 only for the v10C
+    expect(screen.getAllByRole('option').map((option) => option.textContent))
+      .toEqual(['El último de cada placa']);
   });
 
   it('says what is missing without sending', async () => {

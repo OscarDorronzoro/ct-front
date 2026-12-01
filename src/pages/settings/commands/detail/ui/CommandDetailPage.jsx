@@ -14,7 +14,7 @@ import { logger } from '@/shared/lib/logger';
 import { collarLabel } from '@/entities/collar';
 import {
   getCommand, cancelCommand, commandTypeLabel, commandTargetLabel, commandDetail, paramLines,
-  targetState, isCancelable,
+  targetState, otaResultState, isCancelable,
 } from '@/entities/command';
 import styles from './CommandDetailPage.module.css';
 
@@ -113,6 +113,7 @@ export default function CommandDetailPage() {
           <Card>
             {command.targets.map((target) => {
               const state = targetState(target, canceled);
+              const installation = otaResultState(target.otaResult);
 
               return (
                 <EntityRow
@@ -120,7 +121,12 @@ export default function CommandDetailPage() {
                   avatar={<SatelliteDish size={22} />}
                   title={collarLabel({ code: target.collarCode })}
                   meta={targetMeta(target)}
-                  tags={<Badge tone={state.tone}>{state.label}</Badge>}
+                  tags={(
+                    <>
+                      <Badge tone={state.tone}>{state.label}</Badge>
+                      {installation && <Badge tone={installation.tone}>{installation.label}</Badge>}
+                    </>
+                  )}
                 />
               );
             })}

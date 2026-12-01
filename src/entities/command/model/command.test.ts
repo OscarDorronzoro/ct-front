@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   commandDetail, commandProgress, commandTargetLabel, commandTypeLabel, isCancelable, targetState,
+  otaResultState,
 } from './command';
 
 const summary = {
@@ -53,6 +54,10 @@ describe('command', () => {
     expect(commandDetail({ type: 'zone', payload: { zone: 0, zoneId: 3 } })).toBe('Lugar 1');
     expect(commandDetail({ type: 'zoneClear', payload: { zone: 'all' } })).toBe('Todos los lugares');
     expect(commandDetail({ type: 'ota', payload: { version: '1.2.0' } })).toBe('Versión 1.2.0');
+    expect(commandDetail({
+      type: 'ota',
+      payload: { version: null, firmwares: [{ version: '1.6.0' }, { version: '2.0.0' }] },
+    })).toBe('Última versión (1.6.0, 2.0.0)');
     expect(commandDetail({ type: 'diag', payload: null })).toBeNull();
   });
 
@@ -63,5 +68,13 @@ describe('command', () => {
     expect(commandProgress({
       ...summary, pending: 0, delivered: 0, failed: 0, canceled: 0, succeeded: 1,
     }).map(({ label }) => label)).toEqual(['1 ejecutado']);
+  });
+});
+
+describe('otaResultState', () => {
+  it('shows the result of the installation reported by the collar', () => {
+    expect(otaResultState(null)).toBeNull();
+    expect(otaResultState(9)).toEqual({ label: 'Binario de otra placa', tone: 'danger' });
+    expect(otaResultState(4)).toEqual({ label: 'Instalación: resultado 4', tone: 'neutral' });
   });
 });

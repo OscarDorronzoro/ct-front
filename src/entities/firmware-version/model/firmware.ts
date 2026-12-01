@@ -6,7 +6,10 @@ export const FirmwareSchema = z.object({
   // Number compiled in the firmware (1-255): the collar reports it, and the highest is the newest
   code: z.number(),
   version: z.string(),
-  size: z.number(),
+  // Board it is built for (shared/config BOARD_VERSIONS). Code and version are unique per board
+  boardVersion: z.number(),
+  // null: only documented, without its binary (it can't be installed)
+  size: z.number().nullable(),
   notes: z.string().nullable(),
   createdAt: z.string(),
 });
@@ -14,9 +17,11 @@ export const FirmwareSchema = z.object({
 export type Firmware = z.infer<typeof FirmwareSchema>;
 
 export interface FirmwareInput {
-  file: File;
+  // Optional: without it the firmware is only documented
+  file?: File | null;
   code: number | string;
   version: string;
+  boardVersion: number | string;
   notes?: string;
 }
 
@@ -27,7 +32,40 @@ export function firmwareLabel(firmware: { version: string }) {
   return `Firmware ${firmware.version}`;
 }
 
-// 1,25 MB
-export function firmwareSizeLabel(firmware: { size: number }) {
+export const hasBinary = (firmware: { size: number | null }) => firmware.size !== null;
+
+// 1,25 MB, or that it has no binary
+export function firmwareSizeLabel(firmware: { size: number | null }) {
+  if (firmware.size === null) {
+    return 'Sin binario';
+  }
   return `${formatNumber(firmware.size / (1024 * 1024))} MB`;
+}
+
+// The newest firmware of each board that can be installed (what an update without a version sends)
+export function latestByBoard<T extends { id: number; code: number; boardVersion: number; size: number | null }>(
+  firmwares: T[],
+) {
+  const latest = new Map<number, T>();
+
+  firmwares.filter(hasBinary).forEach((firmware) => {
+    const current = latest.get(firmware.boardVersion);
+    if (!current || firmware.code > current.code) {
+      latest.set(firmware.boardVersion, firmware);
+    }
+  });
+
+  return new Set([...latest.values()].map((f) => f.id));
+}
+
+// Versions that can be installed in every one of these boards (with their binary)
+export function installableVersions(
+  firmwares: { version: string; boardVersion: number; size: number | null }[],
+  boards: number[],
+) {
+  const versions = [...new Set(firmwares.filter(hasBinary).map((f) => f.version))];
+
+  return versions.filter((version) => boards.every((board) => firmwares.some((f) => (
+    f.version === version && f.boardVersion === board && hasBinary(f)
+  ))));
 }
