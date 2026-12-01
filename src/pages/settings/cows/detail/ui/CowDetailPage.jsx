@@ -14,6 +14,7 @@ import {
   HealthSummary, HealthEventItem, useCowHealth, EVENT_TYPES,
 } from '@/entities/health-event';
 import { useCan } from '@/entities/viewer';
+import { CowBehaviorPanel } from '@/entities/behavior';
 import {
   getCow, cowLabel, SEX_LABELS, CATEGORY_SOURCES, formatAge,
 } from '@/entities/cow';
@@ -143,6 +144,13 @@ export default function CowDetailPage() {
           </div>
         )}
       </Card>
+
+      {can('map:read') && (
+        <section className={styles.history} aria-labelledby="behavior-title">
+          <h2 id="behavior-title" className={styles.sectionTitle}>Comportamiento</h2>
+          <CowBehaviorPanel cowId={cow.id} />
+        </section>
+      )}
 
       {canReadHealth && (
         <section className={styles.history} aria-labelledby="history-title">
