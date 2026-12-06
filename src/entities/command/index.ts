@@ -3,8 +3,9 @@ export {
 } from './api/commandApi';
 export {
   COMMAND_TYPES, ZONE_SLOTS, zoneSlotLabel, commandTypeLabel, commandTargetLabel, commandDetail,
-  targetState, otaResultState, isCancelable,
+  targetState, isCancelable,
 } from './model/command';
+export { otaResultState } from '@/shared/config';
 export type { Command, CommandSummary, CommandTarget } from './model/command';
 export {
   COLLAR_PARAM_GROUPS, formatParamValue, paramLines, timeToUtcSeconds,

@@ -4,7 +4,10 @@ import { Page } from '@/shared/ui/page';
 import { Card } from '@/shared/ui/card';
 import { Alert } from '@/shared/ui/alert';
 import { useEntityForm } from '@/shared/lib/form';
-import { getCollar, updateCollar, createCollar } from '@/entities/collar';
+import {
+  getCollar, updateCollar, createCollar, CollarEvents,
+} from '@/entities/collar';
+import styles from './CollarFormPage.module.css';
 
 const emptyForm = {
   code: '',
@@ -102,6 +105,13 @@ export default function CollarFormPage() {
           saving={saving}
         />
       </Card>
+
+      {collarId && (
+        <section className={styles.events} aria-labelledby="events-title">
+          <h2 id="events-title" className={styles.sectionTitle}>Eventos recientes</h2>
+          <CollarEvents collarId={collarId} />
+        </section>
+      )}
     </Page>
   );
 }
