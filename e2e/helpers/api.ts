@@ -53,11 +53,13 @@ export class Api {
     return (await this.request.get('/api/categories')).json();
   }
 
-  async uploadFirmware(code: number, version: string) {
+  // boardVersion: 1 prototype, 2 v10C
+  async uploadFirmware(code: number, version: string, boardVersion = 1) {
     const res = await this.request.post('/api/firmwares', {
       multipart: {
         code: String(code),
         version,
+        boardVersion: String(boardVersion),
         file: { name: 'collar.bin', mimeType: 'application/octet-stream', buffer: FIRMWARE_IMAGE },
       },
     });

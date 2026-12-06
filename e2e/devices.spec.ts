@@ -15,12 +15,13 @@ test('uploads a firmware, and rejects a repeated code in Spanish', async ({ page
 
   const upload = async (code: string, version: string) => {
     await page.goto('/settings/firmwares/new');
+    await choose(page, 'Placa', 'Prototipo');
     await page.getByLabel(/Archivo/).setInputFiles({
       name: 'collar.bin', mimeType: 'application/octet-stream', buffer: FIRMWARE_IMAGE,
     });
     await page.getByLabel(/Código/).fill(code);
     await page.getByLabel(/Versión/).fill(version);
-    await page.getByRole('button', { name: 'Subir' }).click();
+    await page.getByRole('button', { name: 'Guardar' }).click();
   };
 
   await upload('2', '1.1.0');
@@ -34,12 +35,13 @@ test('uploads a firmware, and rejects a repeated code in Spanish', async ({ page
 
 test('rejects a file that is not a firmware', async ({ page }) => {
   await page.goto('/settings/firmwares/new');
+  await choose(page, 'Placa', 'Prototipo');
   await page.getByLabel(/Archivo/).setInputFiles({
     name: 'notas.bin', mimeType: 'application/octet-stream', buffer: Buffer.from('hola'),
   });
   await page.getByLabel(/Código/).fill('2');
   await page.getByLabel(/Versión/).fill('1.1.0');
-  await page.getByRole('button', { name: 'Subir' }).click();
+  await page.getByRole('button', { name: 'Guardar' }).click();
 
   await expect(page.getByRole('alert')).toHaveText('El archivo de firmware no es válido.');
 });
@@ -55,7 +57,8 @@ test('sends a firmware update and follows it until the collar confirms', async (
   await page.getByRole('dialog').getByRole('button', { name: 'Enviar' }).click();
 
   await expect(page.getByRole('heading', { name: 'Actualizar firmware' })).toBeVisible();
-  await expect(page.getByText('Versión 1.5.0')).toBeVisible();
+  // No version chosen: the latest of the board of the collar
+  await expect(page.getByText('Última versión (1.5.0)')).toBeVisible();
   await expect(page.getByText('Esperando al collar')).toBeVisible();
 
   // The collar transmits: the backend hands the command to the gateway in its response
