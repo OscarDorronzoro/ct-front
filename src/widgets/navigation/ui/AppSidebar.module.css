@@ -29,6 +29,29 @@
   height: 34px;
 }
 
+.logo,
+.sidebar > :last-child {
+  flex-shrink: 0;
+}
+
+.items {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-bottom: var(--space-3);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.items::-webkit-scrollbar {
+  display: none;
+}
+
 .section {
   display: flex;
   flex-direction: column;
@@ -89,6 +112,26 @@
   background: var(--color-nav-indicator);
 }
 
-.spacer {
-  flex: 1;
+/* Short windows (laptops): tighter items, so most of them fit before scrolling */
+@media (max-height: 820px) {
+  .logo {
+    margin-bottom: var(--space-2);
+  }
+
+  .section {
+    gap: 0;
+  }
+
+  .divider {
+    margin: var(--space-2) 0;
+  }
+
+  .item {
+    padding: 5px 0;
+  }
+
+  .active::before {
+    top: 6px;
+    bottom: 6px;
+  }
 }

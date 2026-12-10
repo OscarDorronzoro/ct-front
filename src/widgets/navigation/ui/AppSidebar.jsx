@@ -27,17 +27,18 @@ export default function AppSidebar() {
         <img src="/cute-cow.svg" alt="Rastreo de Vacas" />
       </div>
 
-      <div className={styles.section}>
-        {MAP_ITEMS.map(item => <SidebarItem key={item.to} {...item} />)}
+      {/* Scrolls when the window is too short for every item; the user menu stays at the bottom */}
+      <div className={styles.items}>
+        <div className={styles.section}>
+          {MAP_ITEMS.map(item => <SidebarItem key={item.to} {...item} />)}
+        </div>
+
+        <div className={styles.divider} role="separator" />
+
+        <div className={styles.section}>
+          {visibleItems(SETTINGS_ITEMS, user).map(item => <SidebarItem key={item.to} {...item} />)}
+        </div>
       </div>
-
-      <div className={styles.divider} role="separator" />
-
-      <div className={styles.section}>
-        {visibleItems(SETTINGS_ITEMS, user).map(item => <SidebarItem key={item.to} {...item} />)}
-      </div>
-
-      <div className={styles.spacer} />
 
       <UserMenu placement="right" />
     </nav>
