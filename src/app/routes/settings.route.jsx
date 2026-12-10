@@ -17,6 +17,8 @@ import { CommandFormPage } from '@/pages/settings/commands/form';
 import { CommandDetailPage } from '@/pages/settings/commands/detail';
 import { FirmwaresPage } from '@/pages/settings/firmwares/list';
 import { FirmwareFormPage } from '@/pages/settings/firmwares/form';
+import { GatewaysPage } from '@/pages/settings/gateways/list';
+import { GatewayFormPage } from '@/pages/settings/gateways/form';
 import RequirePermission from './RequirePermission';
 
 const loadZoneFormPage = async () => ({
@@ -98,6 +100,14 @@ export const settingsRoute = {
       children: [
         { path: 'firmwares', element: <FirmwaresPage /> },
         { path: 'firmwares/new', element: <FirmwareFormPage /> },
+      ],
+    },
+    {
+      element: <RequirePermission anyOf={['gateways:manage']} />,
+      children: [
+        { path: 'gateways', element: <GatewaysPage /> },
+        { path: 'gateways/new', element: <GatewayFormPage /> },
+        { path: 'gateways/:gatewayId', element: <GatewayFormPage /> },
       ],
     },
     {
