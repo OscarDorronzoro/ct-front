@@ -75,6 +75,7 @@ const RESULTS: Record<string, { label: string; tone: string }> = {
   duplicate: { label: 'Ya estaba aplicado', tone: 'success' },
   badParams: { label: 'Rechazado por el collar', tone: 'danger' },
   unsupported: { label: 'El collar no lo admite', tone: 'danger' },
+  gatewayUnsupported: { label: 'El gateway no lo admite', tone: 'danger' },
   noAnswer: { label: 'El collar no respondió', tone: 'danger' },
   canceled: { label: 'Cancelado', tone: 'neutral' },
 };

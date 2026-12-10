@@ -29,6 +29,8 @@ describe('command', () => {
     expect(targetState({ status: 'pending', result: null }).label).toBe('Esperando al collar');
     expect(targetState({ status: 'delivered', result: null }).label).toBe('En el gateway');
     expect(targetState({ status: 'delivered', result: null }, true).label).toBe('Cancelando');
+    expect(targetState({ status: 'done', result: 'gatewayUnsupported' }))
+      .toEqual({ label: 'El gateway no lo admite', tone: 'danger' });
     expect(targetState({ status: 'done', result: 'ok' }).tone).toBe('success');
     expect(targetState({ status: 'done', result: 'noAnswer' }).tone).toBe('danger');
   });
